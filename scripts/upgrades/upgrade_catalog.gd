@@ -11,6 +11,8 @@ class_name UpgradeCatalog
 # "rarity" (RARITIES) sets how often it is offered and its color on the card.
 # "requires": the id of an upgrade the snake must already have.
 # "excludes": the id of an upgrade that can't go with this one (it isn't offered once taken).
+# "needs": the element (player id) it plays against; only offered when that snake is in the
+# match (it'd do nothing otherwise).
 # "name" and "description" (and the rarities' names) are translation keys: UPG_<ID> and
 # UPG_<ID>_DESC in translations/strings.csv. Show them with tr().
 
@@ -270,6 +272,7 @@ const UPGRADES = [
 		"name": "UPG_FIRE_FANNED",
 		"description": "UPG_FIRE_FANNED_DESC",
 		"element": "fire",
+		"needs": 3,
 		"icon": "fanned",
 		"stat_mods": {"fire.fanned": {"add": 1.0}},
 		"max_stacks": 1,
@@ -280,6 +283,7 @@ const UPGRADES = [
 		"name": "UPG_FIRE_BOUNCE",
 		"description": "UPG_FIRE_BOUNCE_DESC",
 		"element": "fire",
+		"needs": 2,
 		"icon": "bounce",
 		"stat_mods": {"fire.bounce": {"add": 1.0}},
 		"max_stacks": 1,
@@ -333,6 +337,7 @@ const UPGRADES = [
 		"name": "UPG_WATER_STEAM",
 		"description": "UPG_WATER_STEAM_DESC",
 		"element": "water",
+		"needs": 1,
 		"icon": "steam",
 		"stat_mods": {"water.steam": {"add": 1.0}},
 		"max_stacks": 1,
@@ -343,6 +348,7 @@ const UPGRADES = [
 		"name": "UPG_WATER_BORER",
 		"description": "UPG_WATER_BORER_DESC",
 		"element": "water",
+		"needs": 2,
 		"icon": "borer",
 		"stat_mods": {"water.borer": {"add": 1.0}},
 		"max_stacks": 1,
@@ -374,6 +380,7 @@ const UPGRADES = [
 		"name": "UPG_EARTH_ABSORBENT",
 		"description": "UPG_EARTH_ABSORBENT_DESC",
 		"element": "earth",
+		"needs": 4,
 		"icon": "absorbent",
 		"stat_mods": {"earth.absorbent": {"add": 1.0}},
 		"max_stacks": 1,
@@ -450,12 +457,17 @@ static func get_upgrade(upgrade_id) -> Dictionary:
 static func element_for_player(player_id) -> String:
 	return PLAYER_ELEMENTS.get(player_id, "generic")
 
-# Upgrades this snake can still take: its element or generic, enabled, and below max_stacks
-static func pool_for_player(player_id) -> Array:
+# Upgrades this snake can still take: its element or generic, enabled, below max_stacks,
+# and with the element it needs in play. present: the elements in the match (null: the
+# active ones, Global.active_ids(); empty: don't check, e.g. not knowing the next match's)
+static func pool_for_player(player_id, present = null) -> Array:
 	var element = element_for_player(player_id)
+	if present == null:
+		present = Global.active_ids()
 	return UPGRADES.filter(func(upgrade):
 		return (upgrade.element == "generic" or upgrade.element == element) \
 			and upgrade.get("enabled", true) \
+			and (not upgrade.has("needs") or present.is_empty() or upgrade.needs in present) \
 			and stacks_for(player_id, upgrade.id) < upgrade.get("max_stacks", 1) \
 			and (not upgrade.has("requires") or stacks_for(player_id, upgrade.requires) > 0) \
 			and (not upgrade.has("excludes") or stacks_for(player_id, upgrade.excludes) == 0))
@@ -480,9 +492,9 @@ static func make_buff(upgrade_id) -> Buff:
 
 # Random options for one snake, always including at least one upgrade of its own element.
 # Rarer upgrades are less likely to come up (RARITIES weight).
-static func roll_options(player_id, count = 3) -> Array:
+static func roll_options(player_id, count = 3, present = null) -> Array:
 	var element = element_for_player(player_id)
-	var pool = pool_for_player(player_id)
+	var pool = pool_for_player(player_id, present)
 	var options = []
 	var own = pool.filter(func(upgrade): return upgrade.element == element)
 	if not own.is_empty():

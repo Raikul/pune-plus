@@ -114,8 +114,8 @@ func _ready():
 	if Global.snake_eyes:
 		face = SnakeFace.new()
 		add_child(face)
-	if Global.nameplates or Global.direction_arrow:
-		add_child(SnakeOverlay.new())
+	# Punchi's ring around the head, and the nameplate and arrow if they're on
+	add_child(SnakeOverlay.new())
 	add_child(OffscreenMarker.new())
 
 	if stats != null:

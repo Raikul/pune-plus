@@ -2,7 +2,8 @@ class_name VoidPower extends Power
 
 # Void (EXPERIMENTAL, element 5). Punchi opens a wiggly void around the head for a few
 # seconds (void.duration, radius void.radius). While it's open the void absorbs powers:
-#  - a rival's fireball it touches: Fire (the fireball is swallowed)
+#  - a rival's fireball it touches: Fire (the fireball is swallowed); a rival's circle of
+#    fire (Hearth, Pyre) too (the circle stays)
 #  - a rival's rock (Earth's stone path): Earth
 #  - a rival water twin's head: Water
 #  - being electrocuted (Static Shock, Storm Fence), or Air's jump bolt or Storm Fence
@@ -73,7 +74,7 @@ func _process(delta):
 
 # --- Absorbing ---
 
-# What the open void touches: rivals' fireballs, rocks and twin heads
+# What the open void touches: rivals' fireballs, circles of fire, rocks and twin heads
 func _scan():
 	var circle = CircleShape2D.new()
 	circle.radius = radius()
@@ -92,6 +93,9 @@ func _scan():
 			if shooter != player and not area.expiring and "playerId" in shooter:
 				absorb(1, shooter.playerId)
 				area.expire(true)
+		elif area is FireRing:
+			if area.owner_id != player.playerId and area.owner_id != 0:
+				absorb(1, area.owner_id)
 		elif area.is_in_group("Fissures"):
 			var earth = Fissure.owner_of(area)
 			if earth != null and earth != player:

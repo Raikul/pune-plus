@@ -167,7 +167,7 @@ RARITY_EPIC,Epic,Épica,史诗
 RARITY_LEGENDARY,Legendary,Legendaria,传说
 UPG_GAP_TIGHTER,Mind the gap,Más estrecho,紧密尾迹
 UPG_GAP_TIGHTER_DESC,Gap is 25% tighter.,El espacio de tu estela es un 25 % más estrecho.,你尾迹中的缺口提前 25% 闭合。
-UPG_SPEED_UP,Swift Pottato,Bombacha veloz,迅捷之蛇
+UPG_SPEED_UP,Swift Potato,Batata veloz,迅捷之蛇
 UPG_SPEED_UP_DESC,Move 10% faster,Te mueves un 10 % más rápido.,你的蛇移动速度提升 10%。
 UPG_COOLDOWN_DOWN,Quick Recharge,Recarga ligera,快速充能
 UPG_COOLDOWN_DOWN_DESC,Power recharges 15% faster.,Tu poder se recarga un 15 % más rápido.,你的能力充能速度提升 15%。
@@ -402,7 +402,7 @@ ELEMENT_VOID_UPPER,VOID,VACÍO,虚空
 POWER_VOID,Absorb,Absorber,吞噬
 SETUP_EXPERIMENTAL,EXPERIMENTAL,EXPERIMENTAL,实验性
 SETUP_MAX_SNAKES,Only %d snakes can play at once: deselect one first,Solo pueden jugar %d serpientes a la vez: quita una primero,最多同时 %d 条蛇参战：请先取消选择一条
-GALLERY_BASE_VOID,"Opens a void around its head for 3 s. Fireballs, rocks, twins and lightning it touches give it their power; a snake crashing on its trail gives it for the round. Absorbing recharges Punchi, and the next press casts it all.","Abre un vacío alrededor de su cabeza durante 3 s. Las bolas de fuego, rocas, gemelos y rayos que toca le dan su poder; una serpiente que choca contra su estela se lo da toda la ronda. Absorber recarga Punchi, y el siguiente toque lo lanza todo.",在头部周围开启 3 秒虚空。触碰到的火球、岩石、分身和闪电都会把能力交给它；撞上其尾迹的蛇会交出能力一整回合。吞噬会充能 Punchi，下次按键全部施放。
+GALLERY_BASE_VOID,"Opens a void around its head for 3 s. Fireballs, fire circles, rocks, twins and lightning it touches give it their power; a snake crashing on its trail gives it for the round. Absorbing recharges Punchi, and the next press casts it all.","Abre un vacío alrededor de su cabeza durante 3 s. Las bolas de fuego, círculos de fuego, rocas, gemelos y rayos que toca le dan su poder; una serpiente que choca contra su estela se lo da toda la ronda. Absorber recarga Punchi, y el siguiente toque lo lanza todo.",在头部周围开启 3 秒虚空。触碰到的火球、火圈、岩石、分身和闪电都会把能力交给它；撞上其尾迹的蛇会交出能力一整回合。吞噬会充能 Punchi，下次按键全部施放。
 AI_ABYSS,Abyss,Abismo,深渊
 AI_ECHO,Echo,Eco,回响
 AI_HOLLOW,Hollow,Hueco,空洞
@@ -415,11 +415,11 @@ UPG_FIRE_HEARTH,Hearth,Fogón,炉火
 UPG_FIRE_HEARTH_DESC,Summon a Circle of Fire where you start each round.,Invocas un círculo de fuego en el lugar donde comienzas cada ronda.,每回合在你出生的地方燃起一圈火焰，持续整回合。它会烧死其他蛇，但不会伤到你。若有凤凰，重生时会再点燃一圈。
 UPG_FIRE_PYRE,Pyre,Pira,火葬堆
 UPG_FIRE_PYRE_DESC,Summon a Circle of Fire where you hit a head with your power,Invocas un círculo de fuego donde tu poder impacta contra la cabeza de otra serpiente.,你的火球击杀一条蛇时，会在它倒下处留下一圈燃烧的火焰。
-UPG_VOID_DURATION,Abbyss,Abismo,持久虚空
+UPG_VOID_DURATION,Abyss,Abismo,持久虚空
 UPG_VOID_DURATION_DESC,Void stays open 33% longer,El Vacío permanece abierto un 33 % más de tiempo.,你的虚空多开启 1 秒。
 UPG_VOID_RADIUS,Super Nova,Supernova,广域虚空
 UPG_VOID_RADIUS_DESC,Void is 30% wider.,El Vacío es un 30 % más ancho.,你的虚空范围扩大 30%。
-UPG_VOID_MEMORY,Lingering Stair,Mirada Persistente,长久记忆
+UPG_VOID_MEMORY,Lingering Stare,Mirada Persistente,长久记忆
 UPG_VOID_MEMORY_DESC,Absorbed powers have 2 charges,Los poderes absorbidos tienen 2 cargas.,吞噬的能力可施放两次，而不是一次。
 UPG_VOID_MIMIC,Perfect Mimic,Mimetismo perfecto,完美拟态
 UPG_VOID_MIMIC_DESC,Absorb upgraded powers,Puedes absorber poderes mejorados.,吞噬的能力会带上其原主的强化。

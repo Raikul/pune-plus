@@ -563,6 +563,7 @@ func load_settings() -> void:
 	upgrade_time = config.get_value("game", "offline_upgrade_time", upgrade_time)
 	online_upgrade_time = config.get_value("game", "upgrade_time", online_upgrade_time)
 	show_quotes = config.get_value("game", "show_quotes", show_quotes)
+	keys_from_config(config)
 
 func save_settings() -> void:
 	var config = ConfigFile.new()
@@ -595,7 +596,81 @@ func save_settings() -> void:
 	config.set_value("game", "offline_upgrade_time", upgrade_time)
 	config.set_value("game", "upgrade_time", online_upgrade_time)
 	config.set_value("game", "show_quotes", show_quotes)
+	keys_to_config(config)
 	config.save(SETTINGS_PATH)
+
+# --- The players' keys (Player{N}Left/Right/Up), as remapped in player setup ---
+# Saved as plain dictionaries in the "keys" section, one list per action. An action
+# missing there keeps its default from project.godot.
+const KEY_ACTIONS = ["Left", "Right", "Up"]
+
+func keys_to_config(config: ConfigFile) -> void:
+	for id in element_ids():
+		for action in KEY_ACTIONS:
+			var name = "Player%d%s" % [id, action]
+			var saved = []
+			for event in InputMap.action_get_events(name):
+				var entry = _event_to_dict(event)
+				if not entry.is_empty():
+					saved.append(entry)
+			config.set_value("keys", name, saved)
+
+func keys_from_config(config: ConfigFile) -> void:
+	for id in element_ids():
+		for action in KEY_ACTIONS:
+			var name = "Player%d%s" % [id, action]
+			if not config.has_section_key("keys", name) or not InputMap.has_action(name):
+				continue
+			var events = []
+			for entry in config.get_value("keys", name, []):
+				var event = _dict_to_event(entry)
+				if event != null:
+					events.append(event)
+			# A broken or empty entry keeps the default keys
+			if events.is_empty():
+				continue
+			InputMap.action_erase_events(name)
+			for event in events:
+				InputMap.action_add_event(name, event)
+
+func _event_to_dict(event) -> Dictionary:
+	if event is InputEventKey:
+		return {"type": "key", "device": event.device, "physical": int(event.physical_keycode), "keycode": int(event.keycode)}
+	if event is InputEventJoypadButton:
+		return {"type": "pad_button", "device": event.device, "button": int(event.button_index)}
+	if event is InputEventJoypadMotion:
+		return {"type": "pad_axis", "device": event.device, "axis": int(event.axis), "value": signf(event.axis_value)}
+	if event is InputEventMouseButton:
+		return {"type": "mouse", "device": event.device, "button": int(event.button_index)}
+	return {}
+
+func _dict_to_event(entry):
+	if not entry is Dictionary:
+		return null
+	match entry.get("type", ""):
+		"key":
+			var key = InputEventKey.new()
+			key.device = int(entry.get("device", -1))
+			key.physical_keycode = int(entry.get("physical", 0))
+			key.keycode = int(entry.get("keycode", 0))
+			return key if key.physical_keycode != 0 or key.keycode != 0 else null
+		"pad_button":
+			var button = InputEventJoypadButton.new()
+			button.device = int(entry.get("device", -1))
+			button.button_index = int(entry.get("button", 0))
+			return button
+		"pad_axis":
+			var motion = InputEventJoypadMotion.new()
+			motion.device = int(entry.get("device", -1))
+			motion.axis = int(entry.get("axis", 0))
+			motion.axis_value = float(entry.get("value", 1.0))
+			return motion
+		"mouse":
+			var mouse = InputEventMouseButton.new()
+			mouse.device = int(entry.get("device", -1))
+			mouse.button_index = int(entry.get("button", 1))
+			return mouse
+	return null
 
 # --- Options screen settings (scripts/options.gd) ---
 var vsync = true

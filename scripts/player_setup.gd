@@ -34,6 +34,105 @@ func _ready():
 	# Borders start hidden (nobody selected yet)
 	for id in [1, 2, 3, 4, 5]:
 		activatePlayer(get("player%dActive" % id), _card(id), Global.playerColors[id])
+	_setup_cursors()
+
+# --- Each player's own cursor ---
+# Every player moves a cursor over their own card's buttons (select, AI, redefine keys,
+# team) with their own Left/Right and presses the one under it with Punchi, all at the
+# same time. Their keys don't move the menu's shared focus (Play, Back, match settings:
+# mouse, Enter/Esc and the menu keys), which starts on Play.
+
+## Frames after the key remap closes in which the players' keys do nothing (the last key
+## of the remap would also press the button under the cursor)
+const CURSOR_PAUSE_FRAMES = 3
+
+var cursors = {} # id -> the card button under that player's cursor
+var cursor_layer: Control
+var cursor_time = 0.0
+var cursors_paused_until = 0
+
+func _setup_cursors():
+	cursor_layer = Control.new()
+	cursor_layer.top_level = true
+	cursor_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cursor_layer.z_index = 50
+	cursor_layer.size = get_viewport_rect().size
+	cursor_layer.draw.connect(_draw_cursors)
+	add_child(cursor_layer)
+	for id in Global.element_ids():
+		cursors[id] = _card(id).get_node("VBoxContainer/Select")
+	$RedefineKeys.recalculateLabels.connect(func(_id): cursors_paused_until = Engine.get_process_frames() + CURSOR_PAUSE_FRAMES)
+
+# The buttons a cursor goes through, top to bottom
+func _card_buttons(id) -> Array:
+	return _card(id).find_children("*", "BaseButton", true, false).filter(func(button): return button.is_visible_in_tree() and not button.disabled)
+
+# The players' keys are theirs here (the cursors read them in _process)
+func _input(event):
+	if not _cursors_on():
+		return
+	for id in Global.element_ids():
+		for action in ["Left", "Right", "Up"]:
+			if event.is_action("Player%d%s" % [id, action]):
+				get_viewport().set_input_as_handled()
+				return
+
+func _cursors_on() -> bool:
+	if not is_visible_in_tree() or $RedefineKeys.visible or Engine.get_process_frames() < cursors_paused_until:
+		return false
+	# Typing a name, or another menu over this one (the arena rotation)
+	if get_viewport().gui_get_focus_owner() is LineEdit:
+		return false
+	return not get_children().any(func(child): return child is LevelRotationMenu and child.visible)
+
+func _process(delta):
+	if cursor_layer == null:
+		return
+	cursor_time += delta
+	cursor_layer.queue_redraw()
+	if not _cursors_on():
+		return
+	for id in Global.element_ids():
+		var move = 0
+		if Input.is_action_just_pressed("Player%dLeft" % id):
+			move = -1
+		elif Input.is_action_just_pressed("Player%dRight" % id):
+			move = 1
+		var buttons = _card_buttons(id)
+		if buttons.is_empty():
+			continue
+		var at = buttons.find(cursors.get(id))
+		if at < 0:
+			at = 0
+		if move != 0:
+			at = wrapi(at + move, 0, buttons.size())
+		cursors[id] = buttons[at]
+		if Input.is_action_just_pressed("Player%dUp" % id):
+			_press(buttons[at])
+
+# A cursor press, like a click (a frame later: the key remap mustn't take this key)
+func _press(button: BaseButton):
+	if button.toggle_mode:
+		button.set_deferred("button_pressed", not button.button_pressed)
+	else:
+		button.pressed.emit.call_deferred()
+
+func _draw_cursors():
+	if not is_visible_in_tree():
+		return
+	var pulse = 0.5 + 0.5 * sin(cursor_time * 6.0)
+	for id in cursors:
+		var button = cursors[id]
+		if not is_instance_valid(button) or not button.is_visible_in_tree():
+			continue
+		var color = Color(Global.playerColors[id])
+		var rect = button.get_global_rect().grow(6)
+		var style = StyleBoxFlat.new()
+		style.draw_center = false
+		style.set_corner_radius_all(18)
+		style.set_border_width_all(4)
+		style.border_color = Color(color.lightened(0.25), 0.7 + 0.3 * pulse)
+		cursor_layer.draw_style_box(style, rect)
 
 # Void (EXPERIMENTAL): a fifth card, built like the others. Only four snakes play at once,
 # so picking Void means one of the classic four sits out (Global.MAX_SNAKES).
@@ -162,7 +261,10 @@ func recalculate_all_labels():
 	_on_redefine_keys_recalculate_labels(4)
 	_on_redefine_keys_recalculate_labels(5)
 	
-	P1Box.get_node("VBoxContainer/Select").grab_focus.call_deferred()
+	# The players have their own cursors on their cards: the shared focus starts on Play
+	var play = get_node_or_null("PanelContainer/MarginContainer/VBoxContainer/PanelContainer/GO")
+	if play:
+		play.grab_focus.call_deferred()
 	
 func _on_p_1on_pressed():
 	_toggle_player(1)
@@ -311,7 +413,11 @@ func setKeys(playerId, control):
 	var text = ""
 	var label
 	
-	for i in InputMap.action_get_events("Player"+str(playerId)+control):
+	var events = InputMap.action_get_events("Player"+str(playerId)+control)
+	# A pad's stick added along with its buttons (RedefineKeys._add_stick): the button says it
+	if events.any(func(e): return not e is InputEventJoypadMotion):
+		events = events.filter(func(e): return not e is InputEventJoypadMotion)
+	for i in events:
 		if text != "":
 			text += " / "
 		text += Global.input_event_name(i)

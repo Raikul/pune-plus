@@ -369,10 +369,11 @@ func _open_upgrade_screen(options):
 			screen.remote_pick(element, Campaign.upgrade_picks[element])
 
 func _roll(element, better) -> Array:
-	var options = UpgradeCatalog.roll_options(element, 3)
+	# The next scenario's rivals aren't known yet: every upgrade can come up
+	var options = UpgradeCatalog.roll_options(element, 3, [])
 	if better:
 		# Two rolls, the rarest three of them
-		var more = UpgradeCatalog.roll_options(element, 3)
+		var more = UpgradeCatalog.roll_options(element, 3, [])
 		for option in more:
 			if not options.any(func(o): return o.id == option.id):
 				options.append(option)

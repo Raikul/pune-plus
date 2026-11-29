@@ -155,7 +155,7 @@ func _roll_scenario_upgrades() -> void:
 func _roll_into(element, count) -> void:
 	var ids = []
 	for i in count:
-		var options = UpgradeCatalog.roll_options(element, 1)
+		var options = UpgradeCatalog.roll_options(element, 1, humans.keys() + enemies)
 		if options.is_empty() or str(options[0].id) == "skip":
 			break
 		var buff = UpgradeCatalog.make_buff(options[0].id)
