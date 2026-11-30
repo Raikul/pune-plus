@@ -2,8 +2,9 @@ extends Node2D
 class_name SnakeOverlay
 
 # Drawn over a snake:
-# - Punchi's ring around the head: it fills up while the power recharges and lights up,
-#   breathing, once it's ready (none while electrocuted)
+# - Punchi's ring around the head (Options > Accessibility, on by default): a faint thin
+#   ring that fills up while the power recharges and shows whole, softly breathing, once
+#   it's ready (none while electrocuted). Kept faint so it doesn't get in the way.
 # - accessibility aids (Options > Accessibility, both off by default):
 #   - nameplate: its player's name, small, under the head (over it while heading down)
 #   - direction arrow: a small chevron a little ahead of the head, lit while Punchi is
@@ -47,19 +48,16 @@ func _charge() -> float:
 func _draw():
 	var ready = snake.powerAvailable and snake.shocked_time <= 0
 	var pulse = 0.5 + 0.5 * sin(time * 5.0)
-	if snake.shocked_time <= 0:
-		var charge = _charge()
+	if Global.punchi_ring and snake.shocked_time <= 0:
 		if ready:
-			# Ready: a bright ring, breathing
-			draw_arc(Vector2.ZERO, RING_RADIUS, 0, TAU, 40, Color(0, 0, 0, 0.45), 5.5, true)
-			draw_arc(Vector2.ZERO, RING_RADIUS, 0, TAU, 40, Color(color.lightened(0.45), 0.75 + 0.25 * pulse), 3.0, true)
-			draw_arc(Vector2.ZERO, RING_RADIUS + 3.5, 0, TAU, 40, Color(color, 0.18 + 0.2 * pulse), 3.0, true)
+			# Ready: the whole ring, softly breathing
+			draw_arc(Vector2.ZERO, RING_RADIUS, 0, TAU, 40, Color(color.lightened(0.4), 0.3 + 0.12 * pulse), 1.5, true)
 		else:
-			# Recharging: a faint track that fills up clockwise from the front
-			draw_arc(Vector2.ZERO, RING_RADIUS, 0, TAU, 40, Color(0, 0, 0, 0.25), 3.0, true)
+			# Recharging: a barely-there arc that fills up clockwise from the front
+			var charge = _charge()
 			if charge > 0.0:
 				var start = snake.global_rotation - PI / 2
-				draw_arc(Vector2.ZERO, RING_RADIUS, start, start + TAU * charge, 40, Color(color, 0.45), 2.0, true)
+				draw_arc(Vector2.ZERO, RING_RADIUS, start, start + TAU * charge, 40, Color(color, 0.16), 1.2, true)
 	if Global.direction_arrow:
 		var forward = Vector2.UP.rotated(snake.global_rotation)
 		var side = forward.orthogonal()

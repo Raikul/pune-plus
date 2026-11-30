@@ -406,6 +406,7 @@ const POWER_TAGLINES = ["", "POWER_FIRE", "POWER_EARTH", "POWER_AIR", "POWER_WAT
 var nameplates = false   # Each snake's name under its head
 var snake_eyes = false   # Eyes on the heads, looking at the nearest snake
 var direction_arrow = false # A small arrow in front of each head
+var punchi_ring = true # A faint ring around each head: Punchi recharging / ready
 
 # A match is being played (the Playground scene is on)
 func in_match() -> bool:
@@ -552,6 +553,7 @@ func load_settings() -> void:
 	nameplates = config.get_value("accessibility", "nameplates", nameplates)
 	snake_eyes = config.get_value("accessibility", "snake_eyes", snake_eyes)
 	direction_arrow = config.get_value("accessibility", "direction_arrow", direction_arrow)
+	punchi_ring = config.get_value("accessibility", "punchi_ring", punchi_ring)
 	colorblind = config.get_value("accessibility", "colorblind", colorblind)
 	vsync = config.get_value("video", "vsync", vsync)
 	max_fps = config.get_value("video", "max_fps", max_fps)
@@ -586,6 +588,7 @@ func save_settings() -> void:
 	config.set_value("accessibility", "nameplates", nameplates)
 	config.set_value("accessibility", "snake_eyes", snake_eyes)
 	config.set_value("accessibility", "direction_arrow", direction_arrow)
+	config.set_value("accessibility", "punchi_ring", punchi_ring)
 	config.set_value("accessibility", "colorblind", colorblind)
 	config.set_value("video", "vsync", vsync)
 	config.set_value("video", "max_fps", max_fps)

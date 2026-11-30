@@ -88,6 +88,7 @@ OPT_UPGRADE_TIME,Upgrade pick time (offline),Tiempo para elegir mejora (local),�
 OPT_WISDOM,Wisdom on the upgrade screen,Sabiduría en la pantalla de mejoras,强化界面显示箴言
 OPT_NAMEPLATES,Nameplates on snakes,Nombres sobre las serpientes,蛇身显示名字
 OPT_DIRECTION_ARROW,Direction arrow,Flecha de dirección,方向箭头
+OPT_PUNCHI_RING,Punchi ring,Anillo de Punchi,Punchi 光环
 OPT_SNAKE_EYES,Snake eyes (look at the nearest snake),Ojos (miran a la serpiente más cercana),蛇眼（注视最近的蛇）
 OPT_NEXT_ROUND_NOTE,"Changes apply from the next round; during a match, colors from the next match.","Los cambios se aplican desde la siguiente ronda; durante una partida, los colores desde la siguiente partida.",更改从下一回合开始生效；比赛中更改的配色从下一场比赛开始生效。
 OPT_COLORBLIND,Colorblind mode (distinct colors),Modo daltónico (colores bien distintos),色盲模式（高区分度配色）

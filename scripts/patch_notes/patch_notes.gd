@@ -13,6 +13,29 @@ const STAGE = "Alpha"
 
 const RELEASES = [
 	{
+		"version": "0.8.2",
+		"name": "Pads and Cursors",
+		"date": "2026-11-30",
+		"sections": [
+			["Controls", [
+				"Gamepads' analog sticks work: in Redefine Keys, push a stick to bind that direction. Turning with a pad's buttons also turns with its left stick.",
+				"Redefined keys and pad buttons are kept for the next time the game opens.",
+				"Player setup: every player has their own cursor on their own card, moved with their own Left/Right and pressed with Punchi (select, AI, redefine keys, team), all at once.",
+			]],
+			["Punchi", [
+				"A faint ring around each head shows Punchi: it fills up while the power recharges and shows whole once it's ready. It can be turned off in Options > Accessibility.",
+				"With the direction arrow on, the arrow lights up while Punchi is ready.",
+			]],
+			["Upgrades", [
+				"Upgrades that play against another element only come up when that element is in the match: Fanned Flames (Air), Ricochet and Rock Borer (Earth), Steam (Fire) and Absorbent (Water).",
+				"Renamed: Swift Potato (Batata veloz in Spanish). Typos fixed: Abyss, Lingering Stare.",
+			]],
+			["Void", [
+				"Its open void also absorbs Fire from a rival's circle of fire (Hearth, Pyre). The circle stays.",
+			]],
+		],
+	},
+	{
 		"version": "0.8.1",
 		"name": "The Medusa's Path",
 		"date": "2026-11-22",

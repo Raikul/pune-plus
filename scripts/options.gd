@@ -211,6 +211,7 @@ func _gameplay_page(page):
 func _accessibility_page(page):
 	_toggle(page, tr("OPT_NAMEPLATES"), func(): return Global.nameplates, func(on): Global.nameplates = on)
 	_toggle(page, tr("OPT_DIRECTION_ARROW"), func(): return Global.direction_arrow, func(on): Global.direction_arrow = on)
+	_toggle(page, tr("OPT_PUNCHI_RING"), func(): return Global.punchi_ring, func(on): Global.punchi_ring = on)
 	_toggle(page, tr("OPT_SNAKE_EYES"), func(): return Global.snake_eyes, func(on): Global.snake_eyes = on)
 	_toggle(page, tr("OPT_COLORBLIND"), func(): return Global.colorblind, func(on):
 		Global.colorblind = on
