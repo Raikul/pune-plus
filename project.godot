@@ -27,6 +27,7 @@ Global="*res://scripts/global.gd"
 LessonList="*res://scripts/lessonList.gd"
 DebugConsole="*uid://ig5lna8yp7d2"
 SteamNet="*res://scripts/net/steam_net.gd"
+Achievements="*uid://dwnvann8dt302"
 
 [display]
 

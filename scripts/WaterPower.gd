@@ -128,6 +128,11 @@ func try_prevent_death() -> bool:
 	Global.add_stat(player.playerId, "water_saves")
 
 	finished.emit()
+	Achievements.record_water_save()
+	# Antes de return true:
+	if not player.ai_enabled and not player.net_remote:
+		Achievements.record_water_save()
+	return true
 	return true
 
 func ai_should_activate(_direction: int) -> bool:

@@ -151,6 +151,7 @@ func setup_music():
 	
 	
 func reset_match():
+	Achievements.start_new_match()
 	gameEnded = false
 	Global.reset_score()
 
@@ -209,6 +210,7 @@ func _draw_arena_border():
 
 # spawns: optional {player_id: [x, y, rotation]} decided by the host when playing online
 func setupPlayers(spawns = {}):
+	Achievements.start_round()
 	if spawns.is_empty() and not net_session:
 		spawns = roll_spawns(Global.active_ids())
 	for player_id in Global.element_ids():
@@ -553,6 +555,52 @@ func playerDead(player):
 			net_session.host_round_over()
 		restart()
 
+	var human_alive := false
+	for p in get_tree().get_nodes_in_group("alivePlayers"):
+		if not p.ai_enabled and not p.net_remote:
+			human_alive = true
+			break
+	if not human_alive or round_is_over():
+		Achievements.stop_round()
+
+func finishGame(playerId):
+	if gameEnded:
+		return
+
+	var is_human: bool = not bool(Global.AI_Enabled.get(playerId, false))
+	for p in get_tree().get_nodes_in_group("activePlayers"):
+		if p.playerId == playerId:
+			is_human = not p.ai_enabled and not p.net_remote
+			break
+	Achievements.record_match_win(playerId, is_human)
+
+
+	if net_session and multiplayer.is_server():
+		net_session.host_game_over(playerId)
+	stopTime()
+	gameEnded = true
+	if is_instance_valid(round_quote):
+		round_quote.vanish()
+	if net_session:
+		net_session.send_stats()
+	# Let the final moment (last crash, last point on the scoreboard) sink in first
+	await get_tree().create_timer(FINAL_RESULT_TIME, false).timeout
+	if not is_inside_tree():
+		return
+	# Covers the whole arena, under the scoreboard
+	var screen = get_viewport_rect().size
+	var arena_top = $Colliders/ArenaBorder.points[0].y - BORDER_WIDTH
+	var arena = Rect2(0, arena_top, screen.x, screen.y - arena_top)
+	if teams_mode:
+		$Lesson.improvise(tr("WIN_NAME") % Global.team_name(Global.team_of(playerId)), arena, playerId)
+	else:
+		$Lesson.improvise(tr("WIN_NAME") % Global.player_name(playerId), arena, playerId)
+	$Lesson.show()
+	$Victory.play()
+	winners = _winners(playerId)
+	_start_celebration()
+	$Lesson.closed.connect(_show_replay, CONNECT_ONE_SHOT)
+
 # Free for all: one snake left. Teams: only one team left.
 func round_is_over():
 	var alive = get_tree().get_nodes_in_group("alivePlayers")
@@ -595,34 +643,6 @@ func _death_fx(player):
 ## Seconds the arena stays frozen on the final result before the win screen
 const FINAL_RESULT_TIME = 2.0
 
-func finishGame(playerId):
-	if gameEnded:
-		return
-	if net_session and multiplayer.is_server():
-		net_session.host_game_over(playerId)
-	stopTime()
-	gameEnded = true
-	if is_instance_valid(round_quote):
-		round_quote.vanish()
-	if net_session:
-		net_session.send_stats()
-	# Let the final moment (last crash, last point on the scoreboard) sink in first
-	await get_tree().create_timer(FINAL_RESULT_TIME, false).timeout
-	if not is_inside_tree():
-		return
-	# Covers the whole arena, under the scoreboard
-	var screen = get_viewport_rect().size
-	var arena_top = $Colliders/ArenaBorder.points[0].y - BORDER_WIDTH
-	var arena = Rect2(0, arena_top, screen.x, screen.y - arena_top)
-	if teams_mode:
-		$Lesson.improvise(tr("WIN_NAME") % Global.team_name(Global.team_of(playerId)), arena, playerId)
-	else:
-		$Lesson.improvise(tr("WIN_NAME") % Global.player_name(playerId), arena, playerId)
-	$Lesson.show()
-	$Victory.play()
-	winners = _winners(playerId)
-	_start_celebration()
-	$Lesson.closed.connect(_show_replay, CONNECT_ONE_SHOT)
 
 # --- End of the match: victory lap, stats, rematch ---
 

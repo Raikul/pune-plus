@@ -447,6 +447,8 @@ func _on_area_entered(area):
 		return
 	if area is Shroom:
 		$ShroomEaten.play()
+		if not ai_enabled:
+			Achievements.record_shroom_eaten()
 		emit_signal("score")
 		area.queue_free()
 		return
@@ -472,6 +474,8 @@ func _on_area_entered(area):
 	# and stay alive off screen). Burrower lets it through every wall: the arena's border and
 	# the level's obstacles.
 	if invincible and has_border_pass() and area.is_in_group("limits"):
+		if not ai_enabled:
+			Achievements.record_earth_save()
 		return
 	# Its own hazards never hurt it (Fire's Wildfire flames, Air's Storm Fence)
 	if area.is_in_group("hazards") and area.owner_id == playerId:
@@ -481,15 +485,46 @@ func _on_area_entered(area):
 	# Stone armor going through a rival's trail or rock: a moment for the play of the game
 	if invincible and (area is TrailSegment or area.is_in_group("Fissures")) and not is_ancestor_of(area):
 		_count_phase()
+		if not ai_enabled:
+			Achievements.record_earth_save()
+	# Si la armadura de Tierra bloquea una bola de fuego o llama rival:
+	if invincible and (area.is_in_group("fireballs") or area.is_in_group("hazards")) and not is_ancestor_of(area):
+		if not ai_enabled:
+			Achievements.record_earth_save()
+
 	if (not invincible and teleport_grace <= 0) or area.is_in_group("limits"):
 		if listOfNodes.find(area) == -1:
 			# Le preguntamos al poder si puede salvar al jugador de morir (Agua reviviendo)
 			if main_power and main_power.try_prevent_death():
 				return
 
+			# Registrar kill y muerte (solo si el atacante es humano local)
+			var killer = _get_killer_node(area)
+			var is_fire = area.is_in_group("fireballs") or area.is_in_group("hazards") or "fire" in area.name.to_lower()
+			if killer != null and killer != self and not killer.ai_enabled and not killer.net_remote:
+				Achievements.record_kill(killer.playerId, is_fire)
+			if not ai_enabled:
+				Achievements.record_death()
+
 			# Muerte normal
 			_crash(area)
-
+func _get_killer_node(area: Area2D):
+	if area.is_in_group("Fissures"):
+		var earth = Fissure.owner_of(area)
+		if earth != null:
+			return earth
+	if "owner_id" in area and area.owner_id != null:
+		for p in get_tree().get_nodes_in_group("activePlayers"):
+			if p.playerId == int(area.owner_id):
+				return p
+	var node: Node = area
+	for i in range(4):
+		if node == null:
+			break
+		if "playerId" in node and "ai_enabled" in node:
+			return node
+		node = node.get_parent()
+	return null
 func _crash(cause):
 	cancel_hold()
 	# Earth's Absorbent: the trail Water died on turns to rock
@@ -822,8 +857,15 @@ func try_use_power() -> void:
 		if not holding:
 			_begin_hold()
 		return
-	_cast_power(0.0)
 
+	# Si el jugador tiene algún buff de sinergia/behavior activo, registra el logro:
+	if not net_remote and not ai_enabled and stats != null and "active_buffs" in stats:
+		for entry in stats.active_buffs.values():
+			if entry.behavior != null:
+				Achievements.record_synergy_used()
+				break
+
+	_cast_power(0.0)
 # The cast itself: cooldown, the power, and everything that counts it. hold: seconds
 # Punchi was held first (hold powers).
 func _cast_power(hold: float) -> void:

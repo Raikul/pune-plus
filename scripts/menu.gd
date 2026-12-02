@@ -1,5 +1,6 @@
 extends Control
 
+var ach_screen: AchievementsScreen = null
 var Options 
 @onready var shrooms_button = $CanvasLayer/Modifiers/PanelContainer/ShroomsContainer/ShroomsButton
 @onready var upgrades_button = $CanvasLayer/Modifiers/UpgradesPanel/UpgradesContainer/UpgradesButton
@@ -338,6 +339,12 @@ func _crear_etiqueta_nombre(nombre: String, color: Color, cx: float, cy: float) 
 	credits_items.append(lbl)
 	return lbl
 func _ready():
+	ach_screen = AchievementsScreen.new()
+	ach_screen.setup_style(menu_font, menu_theme)
+	ach_screen.closed.connect(func():
+		if main_menu != null: main_menu.show()
+	)
+	add_child(ach_screen)
 	_crear_pantalla_creditos()
 	_detectar_estilo_menu()
 	Options = $CanvasLayer/Options
@@ -385,6 +392,11 @@ func _on_options_pressed():
 	$CanvasLayer/ChangeLog.hide()
 	Options.focus_first()
 
+func _on_achievements_button_pressed() -> void:
+	if main_menu != null:
+		main_menu.hide()
+	if ach_screen != null:
+		ach_screen.open_screen()
 func _on_quit_pressed():
 	get_tree().quit()
 

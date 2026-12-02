@@ -79,6 +79,11 @@ func realizar_salto() -> void:
 	if player.has_method("actualizarPuntoDeTransporte"):
 		player.actualizarPuntoDeTransporte()
 
+	# Chequea si había peligro justo enfrente antes de teletransportarse (Logro de Aire)
+	var raycaster = player.get_node_or_null("Raycaster")
+	if raycaster and raycaster.collision_distance("Up") < 95.0 and not player.ai_enabled and not player.net_remote:
+		Achievements.record_air_save()
+
 	player.gap = true
 	player.gap_delta_sum = 0.0
 	player.teleport_grace = player.TELEPORT_GRACE
